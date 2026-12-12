@@ -1,0 +1,514 @@
+PASS source scan, 21 modules, 115 named public theorems
+Clean temporary directory, source inputs only
+$ lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+
+$ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+exit 0
+
+$ lake build
+✔ [2/44] Built Conjugacy.Basic (1.2s)
+✔ [4/44] Built Conjugacy.TraceDefs (2.9s)
+✔ [6/44] Built Conjugacy.Reverse (2.0s)
+✔ [8/44] Built Conjugacy.Return (2.0s)
+✔ [10/44] Built Conjugacy.Otto (2.0s)
+✔ [12/44] Built Conjugacy.Sync (3.0s)
+✔ [14/44] Built Conjugacy.Trace (1.8s)
+✔ [16/44] Built Conjugacy.Relations (1.8s)
+✔ [18/44] Built Conjugacy.Five (1.8s)
+✔ [20/44] Built Conjugacy.Factor (1.9s)
+✔ [22/44] Built Conjugacy.Adjoin (1.4s)
+✔ [24/44] Built Conjugacy.Blocks (1.4s)
+✔ [26/44] Built Conjugacy.Refinement (1.5s)
+✔ [28/44] Built Conjugacy.CountDefs (1.2s)
+✔ [30/44] Built Conjugacy.Small (1.3s)
+✔ [32/44] Built Conjugacy.Results (1.4s)
+✔ [34/44] Built Conjugacy.Layers (1.4s)
+✔ [36/44] Built Conjugacy.Count (1.5s)
+✔ [38/44] Built Conjugacy.Conventions (1.3s)
+✔ [40/44] Built Conjugacy.Antichain (1.3s)
+✔ [42/44] Built Conjugacy (1.2s)
+Build completed successfully (44 jobs).
+exit 0
+
+$ lake env lean -DwarningAsError=true Audit.lean
+class Jack.SG (S : Type) : Type
+number of parameters: 1
+parents:
+  Jack.SG.toMul : Mul S
+fields:
+  Mul.mul : S → S → S
+  Jack.SG.assoc : ∀ (x y z : S), x * y * z = x * (y * z)
+constructor:
+  Jack.SG.mk {S : Type} [toMul : Mul S] (assoc : ∀ (x y z : S), x * y * z = x * (y * z)) : Jack.SG S
+field notation resolution order:
+  Jack.SG, Mul
+def Jack.AtMost : Type → Nat → Prop :=
+fun S n => ∀ (l : List S), l.Nodup → l.length ≤ n
+def Jack.Size : Type → Nat → Prop :=
+fun S n => ∃ l, l.Nodup ∧ l.length = n ∧ ∀ (x : S), x ∈ l
+def Jack.H : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => a = b ∨ (∃ x, x * a = b) ∧ (∃ y, y * b = a) ∧ (∃ z, a * z = b) ∧ ∃ w, b * w = a
+def Jack.ideals : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b =>
+  (∀ (t : S), (t = a ∨ ∃ x, a * x = t) ↔ t = b ∨ ∃ y, b * y = t) ∧
+    ∀ (t : S), (t = a ∨ ∃ x, x * a = t) ↔ t = b ∨ ∃ y, y * b = t
+def Jack.G : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b =>
+  a = b ∨ ∃ K, K.mem a ∧ K.mem b ∧ ∃ g h, K.mem g ∧ K.mem h ∧ g * h = K.e ∧ h * g = K.e ∧ g * a * h = b
+structure Jack.Subgroup (S : Type) [Jack.SG S] : Type
+number of parameters: 2
+fields:
+  Jack.Subgroup.mem : S → Prop
+  Jack.Subgroup.e : S
+  Jack.Subgroup.one : self.mem self.e
+  Jack.Subgroup.mul : ∀ {x y : S}, self.mem x → self.mem y → self.mem (x * y)
+  Jack.Subgroup.ident : ∀ {x : S}, self.mem x → self.e * x = x ∧ x * self.e = x
+  Jack.Subgroup.inv : ∀ {x : S}, self.mem x → ∃ y, self.mem y ∧ x * y = self.e ∧ y * x = self.e
+constructor:
+  Jack.Subgroup.mk {S : Type} [Jack.SG S] (mem : S → Prop) (e : S) (one : mem e)
+    (mul : ∀ {x y : S}, mem x → mem y → mem (x * y)) (ident : ∀ {x : S}, mem x → e * x = x ∧ x * e = x)
+    (inv : ∀ {x : S}, mem x → ∃ y, mem y ∧ x * y = e ∧ y * x = e) : Jack.Subgroup S
+def Jack.IdOn : {S : Type} → [Jack.SG S] → S → Prop :=
+fun {S} [Jack.SG S] e => ∀ (x : S), e * x = x ∧ x * e = x
+def Jack.U : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => a = b ∨ ∃ e u v, Jack.IdOn e ∧ u * v = e ∧ v * u = e ∧ v * a * u = b ∧ u * b * v = a
+def Jack.N : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => a = b ∨ ∃ g h, a * g = g * b ∧ b * h = h * a ∧ h * a * g = b ∧ g * b * h = a
+def Jack.NOne : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b =>
+  ∃ g h, some a * g = g * some b ∧ some b * h = h * some a ∧ h * some a * g = some b ∧ g * some b * h = some a
+def Jack.O : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => ∃ g h, a * g = g * b ∧ b * h = h * a
+inductive Jack.PPlus : {S : Type} → [Jack.SG S] → S → S → Prop
+number of parameters: 3
+constructors:
+Jack.PPlus.single : ∀ {S : Type} [inst : Jack.SG S] {a u v : S}, u * v = a → Jack.PPlus a (v * u)
+Jack.PPlus.step : ∀ {S : Type} [inst : Jack.SG S] {a b u v : S}, Jack.PPlus a b → u * v = b → Jack.PPlus a (v * u)
+inductive Jack.PStar : {S : Type} → [Jack.SG S] → S → S → Prop
+number of parameters: 3
+constructors:
+Jack.PStar.refl : ∀ {S : Type} [inst : Jack.SG S] {a : S}, Jack.PStar a a
+Jack.PStar.step : ∀ {S : Type} [inst : Jack.SG S] {a b u v : S}, Jack.PStar a b → u * v = b → Jack.PStar a (v * u)
+def Jack.Tr : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b =>
+  ∃ e f g h,
+    Jack.IdemPower a e ∧
+      Jack.IdemPower b f ∧ g * h * g = g ∧ h * g * h = h ∧ h * g = e ∧ g * h = f ∧ g * (e * a) * h = f * b
+def Jack.TrOne : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => Jack.Tr (some a) (some b)
+def Jack.posPower : {S : Type} → [Jack.SG S] → S → Nat → S :=
+fun {S} [Jack.SG S] a x => Nat.brecOn x (Jack.posPower._f a)
+def Jack.IdemPower : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a e => (∃ n, Jack.posPower a n = e) ∧ e * e = e
+def Jack.Epigroup : (S : Type) → [Jack.SG S] → Prop :=
+fun S [Jack.SG S] => ∀ (a : S), ∃ n K, K.mem (Jack.posPower a n)
+def Jack.Through : Jack.Family → Nat → Prop :=
+fun R n => ∀ (T : Type) [inst : Jack.SG T], Jack.AtMost T n → ∀ (a b : T), R a b ∧ Jack.H a b ↔ Jack.G a b
+def Jack.Threshold : Jack.Family → Nat → Prop :=
+fun R k => ∀ (n : Nat), Jack.Through (fun {T} [Jack.SG T] => R) n ↔ n ≤ k
+def Jack.C : {S : Type} → [Jack.SG S] → S → S → Prop :=
+fun {S} [Jack.SG S] a b => a = b ∨ (Jack.U a b ∧ Jack.H a b) ∧ ¬∃ z, Jack.Absorbing z
+def Jack.FO.uForm : Jack.FO.Formula :=
+(Jack.FO.Formula.eq (Jack.FO.Term.var 0) (Jack.FO.Term.var 1)).either
+  (Jack.FO.Formula.ex 2
+    (Jack.FO.Formula.ex 3
+      (Jack.FO.Formula.ex 4
+        (Jack.FO.idForm.both
+          ((Jack.FO.Formula.eq ((Jack.FO.Term.var 3).mul (Jack.FO.Term.var 4)) (Jack.FO.Term.var 2)).both
+            ((Jack.FO.Formula.eq ((Jack.FO.Term.var 4).mul (Jack.FO.Term.var 3)) (Jack.FO.Term.var 2)).both
+              ((Jack.FO.Formula.eq (((Jack.FO.Term.var 4).mul (Jack.FO.Term.var 0)).mul (Jack.FO.Term.var 3))
+                    (Jack.FO.Term.var 1)).both
+                (Jack.FO.Formula.eq (((Jack.FO.Term.var 3).mul (Jack.FO.Term.var 1)).mul (Jack.FO.Term.var 4))
+                  (Jack.FO.Term.var 0)))))))))
+def Jack.FO.hForm : Jack.FO.Formula :=
+(Jack.FO.Formula.eq (Jack.FO.Term.var 0) (Jack.FO.Term.var 1)).either
+  ((Jack.FO.Formula.ex 2 (Jack.FO.Formula.eq ((Jack.FO.Term.var 2).mul (Jack.FO.Term.var 0)) (Jack.FO.Term.var 1))).both
+    ((Jack.FO.Formula.ex 2
+          (Jack.FO.Formula.eq ((Jack.FO.Term.var 2).mul (Jack.FO.Term.var 1)) (Jack.FO.Term.var 0))).both
+      ((Jack.FO.Formula.ex 2
+            (Jack.FO.Formula.eq ((Jack.FO.Term.var 0).mul (Jack.FO.Term.var 2)) (Jack.FO.Term.var 1))).both
+        (Jack.FO.Formula.ex 2
+          (Jack.FO.Formula.eq ((Jack.FO.Term.var 1).mul (Jack.FO.Term.var 2)) (Jack.FO.Term.var 0))))))
+def Jack.FO.zeroForm : Jack.FO.Formula :=
+Jack.FO.Formula.ex 2
+  (Jack.FO.Formula.all 3
+    ((Jack.FO.Formula.eq ((Jack.FO.Term.var 2).mul (Jack.FO.Term.var 3)) (Jack.FO.Term.var 2)).both
+      (Jack.FO.Formula.eq ((Jack.FO.Term.var 3).mul (Jack.FO.Term.var 2)) (Jack.FO.Term.var 2))))
+def Jack.FO.cForm : Jack.FO.Formula :=
+(Jack.FO.Formula.eq (Jack.FO.Term.var 0) (Jack.FO.Term.var 1)).either
+  ((Jack.FO.uForm.both Jack.FO.hForm).both Jack.FO.zeroForm.neg)
+def Jack.LeftZero : {S : Type} → [Jack.SG S] → S → Prop :=
+fun {S} [Jack.SG S] x => ∀ (y : S), x * y = x
+def Jack.CountL : (S : Type) → [Jack.SG S] → Nat → Prop :=
+fun S [Jack.SG S] n => ∃ l, l.Nodup ∧ l.length = n ∧ ∀ (t : S), t ∈ l ↔ Jack.LeftZero t
+def Jack.Guard : Nat → (S : Type) → [Jack.SG S] → Prop :=
+fun n S [Jack.SG S] => Jack.CountL S 0 ∨ Jack.CountL S (n + 2)
+def Jack.A : {S : Type} → [Jack.SG S] → Nat → S → S → Prop :=
+fun {S} [Jack.SG S] n a b => a = b ∨ (Jack.U a b ∧ Jack.H a b) ∧ Jack.Guard n S
+def Jack.FO.familyForm : Nat → Jack.FO.Formula :=
+fun n =>
+  (Jack.FO.Formula.eq (Jack.FO.Term.var 0) (Jack.FO.Term.var 1)).either
+    ((Jack.FO.uForm.both Jack.FO.hForm).both ((Jack.FO.countForm 0).either (Jack.FO.countForm (n + 2))))
+def Jack.Antichain : (Nat → (T : Type) → [Jack.SG T] → T → T → Prop) → Prop :=
+fun R => (∀ (i : Nat), Jack.Answers93 (R i)) ∧ ∀ (i j : Nat), i ≠ j → ∃ T x a b, R i T a b ∧ ¬R j T a b
+def Jack.Answers93 : ((T : Type) → [Jack.SG T] → T → T → Prop) → Prop :=
+fun R =>
+  (∃ φ, ∀ (T : Type) [inst : Jack.SG T] (ρ : Nat → T), Jack.FO.holds ρ φ ↔ R T (ρ 0) (ρ 1)) ∧
+    (∀ (T : Type) [inst : Jack.SG T], Equivalence (R T)) ∧
+      (∀ (T : Type) [inst : Jack.SG T] (K : Jack.Subgroup T),
+          (∀ (x : T), K.mem x) → ∀ (a b : T), R T a b ↔ Jack.G a b) ∧
+        (∀ (T : Type) [inst : Jack.SG T] (a b : T), R T a b → Jack.U a b ∧ Jack.H a b) ∧
+          (∃ T x a b, (Jack.U a b ∧ Jack.H a b) ∧ ¬R T a b) ∧ ∃ T x a b, R T a b ∧ ¬Jack.G a b
+Jack.Adjoin.identity {S : Type} [Jack.SG S] : Jack.IdOn none
+'Jack.Adjoin.identity' depends on axioms: [propext]
+Jack.Adjoin.product_some {S : Type} [Jack.SG S] (x y : S) : some x * some y = some (x * y)
+'Jack.Adjoin.product_some' depends on axioms: [propext]
+Jack.Adjoin.power_some {S : Type} [Jack.SG S] (a : S) (n : Nat) : Jack.posPower (some a) n = some (Jack.posPower a n)
+'Jack.Adjoin.power_some' depends on axioms: [propext]
+Jack.Adjoin.idem_some {S : Type} [Jack.SG S] (a : S) (r : Option S) :
+  Jack.IdemPower (some a) r ↔ ∃ e, r = some e ∧ Jack.IdemPower a e
+'Jack.Adjoin.idem_some' depends on axioms: [propext]
+Jack.tr_adjoin {S : Type} [Jack.SG S] (a b : S) : Jack.Tr a b ↔ Jack.TrOne a b
+'Jack.tr_adjoin' depends on axioms: [propext]
+Jack.n_adjoin {S : Type} [Jack.SG S] (a b : S) : Jack.N a b ↔ Jack.NOne a b
+'Jack.n_adjoin' depends on axioms: [propext]
+Jack.n_internal {S : Type} [Jack.SG S] {e : S} (he : Jack.IdOn e) (a b : S) :
+  Jack.N a b ↔ ∃ g h, a * g = g * b ∧ b * h = h * a ∧ h * a * g = b ∧ g * b * h = a
+'Jack.n_internal' does not depend on any axioms
+Jack.u_n {S : Type} [Jack.SG S] {a b : S} (h : Jack.U a b) : Jack.N a b
+'Jack.u_n' does not depend on any axioms
+Jack.n_pstar {S : Type} [Jack.SG S] {a b : S} (h : Jack.N a b) : Jack.PStar a b
+'Jack.n_pstar' does not depend on any axioms
+Jack.g_n {S : Type} [Jack.SG S] {a b : S} (h : Jack.G a b) : Jack.N a b
+'Jack.g_n' does not depend on any axioms
+Jack.A_subset {S : Type} [Jack.SG S] (n : Nat) (a b : S) : Jack.A n a b → Jack.U a b ∧ Jack.H a b
+'Jack.A_subset' does not depend on any axioms
+Jack.A_equiv {S : Type} [Jack.SG S] (n : Nat) : Equivalence (Jack.A n)
+'Jack.A_equiv' does not depend on any axioms
+Jack.A_group {S : Type} [Jack.SG S] (n : Nat) {K : Jack.Subgroup S} (hall : ∀ (x : S), K.mem x) (a b : S) :
+  Jack.A n a b ↔ Jack.G a b
+'Jack.A_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.A_separates (n m : Nat) : Jack.A n (Jack.Layered.mid false) (Jack.Layered.mid true) ↔ n = m
+'Jack.A_separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.FO.family_iff {S : Type} [Jack.SG S] (n : Nat) (ρ : Nat → S) :
+  Jack.FO.holds ρ (Jack.FO.familyForm n) ↔ Jack.A n (ρ 0) (ρ 1)
+'Jack.FO.family_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.A_solves (n : Nat) : Jack.Answers93 fun x x_1 => Jack.A n
+'Jack.A_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.problem716 : ∃ R, Jack.Antichain R
+'Jack.problem716' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Size.atMost {S : Type} {n : Nat} (h : Jack.Size S n) : Jack.AtMost S n
+'Jack.Size.atMost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.units_of_H {S : Type} [Jack.SG S] {b e : S} (he : e * e = e) (h : Jack.H e b) : Jack.UnitAt e b
+'Jack.units_of_H' does not depend on any axioms
+Jack.low_of_separate {S : Type} [Jack.SG S] {a b : S} {n : Nat} (hs : Jack.AtMost S n) (h : Jack.H a b)
+  (sep : ¬Jack.Together a b) : Jack.Low a
+'Jack.low_of_separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.factors {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) {t : S} (ht : Jack.H a t) :
+  (∃ x, x * a = t) ∧ (∃ y, y * t = a) ∧ (∃ z, a * z = t) ∧ ∃ w, t * w = a
+'Jack.Pair.factors' does not depend on any axioms
+Jack.Pair.outside {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) : ¬Jack.H a (a * a)
+'Jack.Pair.outside' does not depend on any axioms
+Jack.Pair.disjoint {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) {x : S} (hx : Jack.Pair.Acts a x) :
+  ¬Jack.H a x ∧ x ≠ a * a
+'Jack.Pair.disjoint' does not depend on any axioms
+Jack.Pair.fresh {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) {x : S} (hx : Jack.Pair.Acts a x) :
+  a ≠ x ∧ b ≠ x ∧ a * a ≠ x
+'Jack.Pair.fresh' does not depend on any axioms
+Jack.Pair.base {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) : [a, b, a * a].Nodup
+'Jack.Pair.base' depends on axioms: [propext]
+Jack.Pair.five {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) :
+  ∃ x y, [a, b, a * a, x, y].Nodup ∧ x * a = b ∧ y * a = a
+'Jack.Pair.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.plus_star {S : Type} [Jack.SG S] {a b : S} (h : Jack.PPlus a b) : Jack.PStar a b
+'Jack.plus_star' does not depend on any axioms
+Jack.star_iff {S : Type} [Jack.SG S] (a b : S) : Jack.PStar a b ↔ a = b ∨ Jack.PPlus a b
+'Jack.star_iff' does not depend on any axioms
+Jack.star_extension {S : Type} [Jack.SG S] (a b : S) : Jack.PStar a b ↔ Jack.PPlus (some a) (some b)
+'Jack.star_extension' depends on axioms: [propext]
+Jack.units_monoid {S : Type} [Jack.SG S] {e : S} (he : Jack.IdOn e) (a b : S) :
+  Jack.U a b ↔ ∃ u v, u * v = e ∧ v * u = e ∧ v * a * u = b ∧ u * b * v = a
+'Jack.units_monoid' does not depend on any axioms
+Jack.units_without_identity {S : Type} [Jack.SG S] (no : ¬∃ e, Jack.IdOn e) (a b : S) : Jack.U a b ↔ a = b
+'Jack.units_without_identity' does not depend on any axioms
+Jack.NullPair.size : Jack.Size Bool 2
+'Jack.NullPair.size' depends on axioms: [propext]
+Jack.NullPair.missing : Jack.G true true ∧ Jack.H true true ∧ ¬Jack.PPlus true true
+'Jack.NullPair.missing' does not depend on any axioms
+Jack.positive_threshold : Jack.Threshold (fun {T} [Jack.SG T] => Jack.PPlus) 1
+'Jack.positive_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.positive_distinct_threshold (n : Nat) :
+  (∀ (T : Type) [inst : Jack.SG T], Jack.AtMost T n → ∀ (a b : T), a ≠ b → (Jack.PPlus a b ∧ Jack.H a b ↔ Jack.G a b)) ↔
+    n ≤ 6
+'Jack.positive_distinct_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.FO.count_iff {S : Type} [Jack.SG S] (ρ : Nat → S) (n : Nat) :
+  Jack.FO.holds ρ (Jack.FO.countForm n) ↔ Jack.CountL S n
+'Jack.FO.count_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.factor_fixed {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) {a b c e : S} (nd : [a, b, a * a, c, e].Nodup)
+  (ca : c * a = b) (ac : a * c = b) (cb : c * b = a) (bc : b * c = a) (cc : c * c = e) (lowR : ∀ (x : S), a * a * x ≠ a)
+  (lowL : ∀ (x : S), x * (a * a) ≠ a) (sync : ∀ (t : S), (t * a = a ↔ a * t = a) ∧ (t * a = b ↔ a * t = b)) {x y : S}
+  (h : x * y = a) : y * x = a
+'Jack.factor_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Five.size : Jack.Size Jack.Five 5
+'Jack.Five.size' depends on axioms: [propext]
+Jack.Five.related : Jack.Tr Jack.Five.a Jack.Five.b ∧ Jack.H Jack.Five.a Jack.Five.b
+'Jack.Five.related' depends on axioms: [propext]
+Jack.Five.outside : ¬Jack.G Jack.Five.a Jack.Five.b
+'Jack.Five.outside' depends on axioms: [propext]
+Jack.tr_five : ∃ S x, Jack.Size S 5 ∧ ∃ a b, (Jack.Tr a b ∧ Jack.H a b) ∧ ¬Jack.G a b
+'Jack.tr_five' depends on axioms: [propext]
+Jack.count_unique {S : Type} [Jack.SG S] {n m : Nat} (x : Jack.CountL S n) (y : Jack.CountL S m) : n = m
+'Jack.count_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.layer_count (n : Nat) : Jack.CountL (Jack.Layered (Fin (n + 2))) (n + 2)
+'Jack.layer_count' depends on axioms: [propext, Quot.sound]
+Jack.seven_count : Jack.CountL (Jack.Layered Unit) 1
+'Jack.seven_count' depends on axioms: [propext, Quot.sound]
+Jack.otto_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 2) (a b : S) : Jack.O a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.otto_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Three.size : Jack.Size Jack.Three 3
+'Jack.Three.size' depends on axioms: [propext]
+Jack.Three.outside : ¬Jack.G Jack.Three.e Jack.Three.s
+'Jack.Three.outside' depends on axioms: [propext]
+Jack.otto_three : ∃ S x, Jack.Size S 3 ∧ ∃ a b, (Jack.O a b ∧ Jack.H a b) ∧ ¬Jack.G a b
+'Jack.otto_three' depends on axioms: [propext]
+Jack.Layered.identity {B : Type} [Inhabited B] : Jack.IdOn (Jack.Layered.unit false false)
+'Jack.Layered.identity' depends on axioms: [propext]
+Jack.Layered.related {B : Type} [Inhabited B] :
+  Jack.U (Jack.Layered.mid false) (Jack.Layered.mid true) ∧ Jack.H (Jack.Layered.mid false) (Jack.Layered.mid true)
+'Jack.Layered.related' depends on axioms: [propext]
+Jack.Layered.outside {B : Type} [Inhabited B] : ¬Jack.G (Jack.Layered.mid false) (Jack.Layered.mid true)
+'Jack.Layered.outside' depends on axioms: [propext]
+Jack.Layered.seven : Jack.Size (Jack.Layered Unit) 7
+'Jack.Layered.seven' depends on axioms: [propext]
+Jack.Layered.eight : Jack.Size (Jack.Layered Bool) 8
+'Jack.Layered.eight' depends on axioms: [propext]
+Jack.Layered.zero_seven : Jack.Absorbing (Jack.Layered.low ())
+'Jack.Layered.zero_seven' depends on axioms: [propext]
+Jack.Layered.no_zero_eight : ¬∃ z, Jack.Absorbing z
+'Jack.Layered.no_zero_eight' depends on axioms: [propext]
+Jack.Layered.strict : ¬Jack.C (Jack.Layered.mid false) (Jack.Layered.mid true)
+'Jack.Layered.strict' depends on axioms: [propext]
+Jack.forward_seven : ∃ S x, Jack.Size S 7 ∧ ∃ a b, (Jack.U a b ∧ Jack.H a b) ∧ ¬Jack.G a b
+'Jack.forward_seven' depends on axioms: [propext]
+Jack.strict_seven : ∃ S x, Jack.Size S 7 ∧ ∃ a b, (Jack.U a b ∧ Jack.H a b) ∧ ¬Jack.C a b
+'Jack.strict_seven' depends on axioms: [propext]
+Jack.distinct_eight : ∃ S x, Jack.Size S 8 ∧ ∃ a b, Jack.C a b ∧ ¬Jack.G a b
+'Jack.distinct_eight' depends on axioms: [propext]
+Jack.FO.interpret {S : Type} [Jack.SG S] (ρ : Nat → S) : Jack.FO.holds ρ Jack.FO.cForm ↔ Jack.C (ρ 0) (ρ 1)
+'Jack.FO.interpret' does not depend on any axioms
+Jack.C_subset {S : Type} [Jack.SG S] (a b : S) : Jack.C a b → Jack.U a b ∧ Jack.H a b
+'Jack.C_subset' does not depend on any axioms
+Jack.absorbing_group {S : Type} [Jack.SG S] {K : Jack.Subgroup S} (hall : ∀ (x : S), K.mem x) {z : S}
+  (hz : Jack.Absorbing z) (a b : S) : a = b
+'Jack.absorbing_group' does not depend on any axioms
+Jack.C_equiv {S : Type} [Jack.SG S] : Equivalence Jack.C
+'Jack.C_equiv' does not depend on any axioms
+Jack.C_group {S : Type} [Jack.SG S] {K : Jack.Subgroup S} (hall : ∀ (x : S), K.mem x) (a b : S) :
+  Jack.C a b ↔ Jack.G a b
+'Jack.C_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.problem93 : ∃ R, Jack.Answers93 R
+'Jack.problem93' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.H.symm {S : Type} [Jack.SG S] {a b : S} (h : Jack.H a b) : Jack.H b a
+'Jack.H.symm' does not depend on any axioms
+Jack.H.trans {S : Type} [Jack.SG S] {a b c : S} (h : Jack.H a b) (k : Jack.H b c) : Jack.H a c
+'Jack.H.trans' does not depend on any axioms
+Jack.U.symm {S : Type} [Jack.SG S] {a b : S} (h : Jack.U a b) : Jack.U b a
+'Jack.U.symm' does not depend on any axioms
+Jack.U.trans {S : Type} [Jack.SG S] {a b c : S} (h : Jack.U a b) (k : Jack.U b c) : Jack.U a c
+'Jack.U.trans' does not depend on any axioms
+Jack.U_H_equiv {S : Type} [Jack.SG S] : Equivalence fun a b => Jack.U a b ∧ Jack.H a b
+'Jack.U_H_equiv' does not depend on any axioms
+Jack.group_iff {S : Type} [Jack.SG S] {K : Jack.Subgroup S} (hall : ∀ (x : S), K.mem x) (a b : S) :
+  Jack.U a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.group_iff' does not depend on any axioms
+Jack.h_ideals {S : Type} [Jack.SG S] (a b : S) : Jack.H a b ↔ Jack.ideals a b
+'Jack.h_ideals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.finite_epi {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) : Jack.Epigroup S
+'Jack.finite_epi' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.natural_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) (a b : S) : Jack.N a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.natural_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.unit_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) (a b : S) : Jack.U a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.unit_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.simultaneous_seven :
+  ∃ T x, Jack.Size T 7 ∧ ∃ a b, Jack.U a b ∧ Jack.N a b ∧ Jack.PStar a b ∧ Jack.H a b ∧ ¬Jack.G a b
+'Jack.simultaneous_seven' depends on axioms: [propext]
+Jack.threshold_o : Jack.Threshold (fun {T} [Jack.SG T] => Jack.O) 2
+'Jack.threshold_o' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.threshold_tr : Jack.Threshold (fun {T} [Jack.SG T] => Jack.Tr) 4
+'Jack.threshold_tr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.threshold_pstar : Jack.Threshold (fun {T} [Jack.SG T] => Jack.PStar) 6
+'Jack.threshold_pstar' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.threshold_n : Jack.Threshold (fun {T} [Jack.SG T] => Jack.N) 6
+'Jack.threshold_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.threshold_u : Jack.Threshold (fun {T} [Jack.SG T] => Jack.U) 6
+'Jack.threshold_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.problem91 :
+  Jack.Threshold (fun {T} [Jack.SG T] => Jack.O) 2 ∧
+    Jack.Threshold (fun {T} [Jack.SG T] => Jack.Tr) 4 ∧
+      Jack.Threshold (fun {T} [Jack.SG T] => Jack.PStar) 6 ∧
+        Jack.Threshold (fun {T} [Jack.SG T] => Jack.N) 6 ∧ Jack.Threshold (fun {T} [Jack.SG T] => Jack.U) 6
+'Jack.problem91' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.below_thirteen : ¬Jack.Through (fun {T} [Jack.SG T] => Jack.U) 12
+'Jack.below_thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.reverse_threshold (n : Nat) :
+  (∀ (T : Type) [inst : Jack.SG T], Jack.AtMost T n → ∀ (a b : T), Jack.G a b → Jack.U a b ∧ Jack.H a b) ↔ n ≤ 6
+'Jack.reverse_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.problem92 : ∃ T x, Jack.Epigroup T ∧ Jack.Size T 5 ∧ ∃ a b, Jack.Tr a b ∧ Jack.H a b ∧ ¬Jack.PStar a b
+'Jack.problem92' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.trace_primary_threshold (n : Nat) :
+  (∀ (T : Type) [inst : Jack.SG T], Jack.AtMost T n → ∀ (a b : T), Jack.Tr a b ∧ Jack.H a b → Jack.PStar a b) ↔ n ≤ 4
+'Jack.trace_primary_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.square_return {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) (a b : S) (ab : a ≠ b) (hab : Jack.H a b)
+  (sq : a * a ≠ a) (lowR : ∀ (z : S), a * a * z ≠ a) (lowL : ∀ (z : S), z * (a * a) ≠ a)
+  (left : ∀ (x : S), (x * a = a ↔ x * b = b) ∧ (x * a = b ↔ x * b = a))
+  (right : ∀ (x : S), (a * x = a ↔ b * x = b) ∧ (a * x = b ↔ b * x = a)) (x : S) :
+  x * a = b → a * (x * x) = a → a * x = a ∨ a * x = b
+'Jack.square_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.subgroup_H {S : Type} [Jack.SG S] {a b : S} (h : Jack.G a b) : Jack.H a b
+'Jack.subgroup_H' does not depend on any axioms
+Jack.reverse_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) {a b : S} (h : Jack.G a b) : Jack.U a b ∧ Jack.H a b
+'Jack.reverse_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Triangle.card : Jack.Size (Fin 7) 7
+'Jack.Triangle.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Triangle.global : Jack.IdOn 6
+'Jack.Triangle.global' depends on axioms: [propext, Quot.sound]
+Jack.Triangle.witness : Jack.G 1 2 ∧ ¬Jack.U 1 2
+'Jack.Triangle.witness' depends on axioms: [propext, Quot.sound]
+Jack.reverse_seven : ∃ S x, Jack.Size S 7 ∧ ∃ a b, Jack.G a b ∧ ¬Jack.U a b
+'Jack.reverse_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.only_two {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) (hs : Jack.AtMost S 6) {t : S}
+  (ht : Jack.H a t) : t = a ∨ t = b
+'Jack.Pair.only_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.actions {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) (hs : Jack.AtMost S 6) (x : S) :
+  ((x * a = a ↔ x * b = b) ∧ (x * a = b ↔ x * b = a)) ∧ (a * x = a ↔ b * x = b) ∧ (a * x = b ↔ b * x = a)
+'Jack.Pair.actions' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.sync {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) (hs : Jack.AtMost S 6) (t : S) :
+  (t * a = a ↔ a * t = a) ∧ (t * a = b ↔ a * t = b)
+'Jack.Pair.sync' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.fixed {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) (hs : Jack.AtMost S 6) {x y : S} (h : x * y = a) :
+  y * x = a
+'Jack.Pair.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Pair.isolated {S : Type} [Jack.SG S] {a b : S} (p : Jack.Pair a b) (hs : Jack.AtMost S 6) {t : S}
+  (pt : Jack.PStar a t) : t = a
+'Jack.Pair.isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.trace_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 4) (a b : S) : Jack.Tr a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.trace_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.primary_small {S : Type} [Jack.SG S] (hs : Jack.AtMost S 6) (a b : S) : Jack.PStar a b ∧ Jack.H a b ↔ Jack.G a b
+'Jack.primary_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.sync_actions {S : Type} [Jack.SG S] (a b : S) (ab : a ≠ b)
+  (small :
+    ∀ (x y z w : S),
+      x * a = a ∨ x * a = b ∨ a * x = a ∨ a * x = b →
+        y * a = a ∨ y * a = b ∨ a * y = a ∨ a * y = b →
+          z * a = a ∨ z * a = b ∨ a * z = a ∨ a * z = b →
+            w * a = a ∨ w * a = b ∨ a * w = a ∨ a * w = b → ¬[x, y, z, w].Nodup)
+  (lx : ∃ x, x * a = b) (ry : ∃ y, a * y = b) (left : ∀ (x : S), (x * a = a ↔ x * b = b) ∧ (x * a = b ↔ x * b = a))
+  (right : ∀ (x : S), (a * x = a ↔ b * x = b) ∧ (a * x = b ↔ b * x = a))
+  (sqR : ∀ (x : S), x * a = b → a * (x * x) = a → a * x = a ∨ a * x = b) (t : S) :
+  (t * a = a ↔ a * t = a) ∧ (t * a = b ↔ a * t = b)
+'Jack.sync_actions' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.power_comm {S : Type} [Jack.SG S] (a : S) (n : Nat) : a * Jack.posPower a n = Jack.posPower a n * a
+'Jack.power_comm' does not depend on any axioms
+Jack.power_add {S : Type} [Jack.SG S] (a : S) (i j : Nat) :
+  Jack.posPower a i * Jack.posPower a j = Jack.posPower a (i + j + 1)
+'Jack.power_add' does not depend on any axioms
+Jack.IdemPower.unique {S : Type} [Jack.SG S] {a e f : S} (pe : Jack.IdemPower a e) (pf : Jack.IdemPower a f) : e = f
+'Jack.IdemPower.unique' depends on axioms: [propext, Quot.sound]
+Jack.idem_exists {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) (a : S) : ∃ e, Jack.IdemPower a e
+'Jack.idem_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Tr.refl {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) (a : S) : Jack.Tr a a
+'Jack.Tr.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Tr.trans {S : Type} [Jack.SG S] {a b c : S} (h₁ : Jack.Tr a b) (h₂ : Jack.Tr b c) : Jack.Tr a c
+'Jack.Tr.trans' depends on axioms: [propext, Quot.sound]
+Jack.primary_tr {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) (u v : S) : Jack.Tr (u * v) (v * u)
+'Jack.primary_tr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.pstar_tr_all {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) {a b : S} (h : Jack.PStar a b) : Jack.Tr a b
+'Jack.pstar_tr_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.pstar_tr {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) (K : Jack.Subgroup S) {a b : S} (_ha : K.mem a)
+  (_hb : K.mem b) (h : Jack.PStar a b) : Jack.Tr a b
+'Jack.pstar_tr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.g_pstar {S : Type} [Jack.SG S] {a b : S} (h : Jack.G a b) : Jack.PStar a b
+'Jack.g_pstar' does not depend on any axioms
+Jack.g_tr {S : Type} [Jack.SG S] {n : Nat} (hs : Jack.AtMost S n) {a b : S} (h : Jack.G a b) : Jack.Tr a b
+'Jack.g_tr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Jack.Subgroup.unitAt {S : Type} [Jack.SG S] (K : Jack.Subgroup S) {x : S} (hx : K.mem x) : Jack.UnitAt K.e x
+'Jack.Subgroup.unitAt' does not depend on any axioms
+Jack.Subgroup.idem_eq {S : Type} [Jack.SG S] (K : Jack.Subgroup S) {x e : S} (hx : K.mem x) (pe : Jack.IdemPower x e) :
+  e = K.e
+'Jack.Subgroup.idem_eq' does not depend on any axioms
+Jack.tr_group {S : Type} [Jack.SG S] (K : Jack.Subgroup S) {a b : S} (ha : K.mem a) (hb : K.mem b) (h : Jack.Tr a b) :
+  Jack.G a b
+'Jack.tr_group' does not depend on any axioms
+PASS axiom audit of 630 declarations, union [Quot.sound, Classical.choice, propext]
+exit 0
+
+$ lake env lean -DwarningAsError=true --run Replay.lean
+Replay input Conjugacy.Basic (40 entries)
+Replay input Conjugacy.TraceDefs (19 entries)
+Compiler auxiliary absent from replay environment: Jack.posPower._unsafe_rec
+Replay input Conjugacy.Trace (30 entries)
+Replay input Conjugacy.Adjoin (21 entries)
+Replay input Conjugacy.Reverse (41 entries)
+Replay input Conjugacy.Relations (7 entries)
+Replay input Conjugacy.Blocks (32 entries)
+Replay input Conjugacy.Sync (14 entries)
+Replay input Conjugacy.Return (6 entries)
+Replay input Conjugacy.Factor (6 entries)
+Replay input Conjugacy.Small (25 entries)
+Replay input Conjugacy.Otto (38 entries)
+Compiler auxiliary absent from replay environment: Jack.Three.ctorIdx._impl
+Replay input Conjugacy.Five (41 entries)
+Compiler auxiliary absent from replay environment: Jack.Five.ctorIdx._impl
+Replay input Conjugacy.Refinement (181 entries)
+Compiler auxiliary absent from replay environment: Jack.FO.holds._unsafe_rec
+Compiler auxiliary absent from replay environment: Jack.FO.Term.ctorIdx._impl
+Compiler auxiliary absent from replay environment: Jack.FO.Formula.ctorIdx._impl
+Compiler auxiliary absent from replay environment: Jack.Layered.ctorIdx._impl
+Compiler auxiliary absent from replay environment: Jack.FO.eval._unsafe_rec
+Replay input Conjugacy.Results (21 entries)
+Replay input Conjugacy.Conventions (24 entries)
+Replay input Conjugacy.CountDefs (2 entries)
+Replay input Conjugacy.Count (63 entries)
+Compiler auxiliary absent from replay environment: _private.Conjugacy.Count.0.Jack.FO.pairwiseNe._unsafe_rec
+Compiler auxiliary absent from replay environment: _private.Conjugacy.Count.0.Jack.FO.entries._unsafe_rec
+Compiler auxiliary absent from replay environment: _private.Conjugacy.Count.0.Jack.FO.member._unsafe_rec
+Compiler auxiliary absent from replay environment: _private.Conjugacy.Count.0.Jack.FO.choose._unsafe_rec
+Replay input Conjugacy.Layers (4 entries)
+Replay input Conjugacy.Antichain (15 entries)
+Replay input Conjugacy (0 entries)
+PASS kernel replay of 21 modules, 618 declarations, 352 theorem declarations
+exit 0
+
+Checked totals, 12 compiler-only auxiliaries, 0 identical repeats
+SHA-256 of inputs
+ef6e8a8216b91108546159cf97acbd10c825c5e2cdb3841e6499140c971175fe  Conjugacy.lean
+ea5417529cdff841d2e21ab38295ea0e12b3a68911de736abdab7b5790cda13e  Conjugacy/Adjoin.lean
+68d831a77ac2412b67e055b51a036641b6c2af621b42f8184b9239c7dce3e937  Conjugacy/Antichain.lean
+bbf509cd73b4fd8b702bf6deb132a06d4fcb1dd3530c90600df4904b00bdc2d6  Conjugacy/Basic.lean
+34ec7d10d5d98ac9f8555abfb147d90bf49f8006daa915d4f797d432b661296c  Conjugacy/Blocks.lean
+eb5bb04aeacbc6af467675d824a6508f12145766305fe6729a90718514b5cc11  Conjugacy/Conventions.lean
+8b5e7b119dc51a3777f2f228b38c0a7899b35fe633cca1084cba58fc217368d2  Conjugacy/Count.lean
+bcf1553c31c33d608ee7dad95dd5dbd89feebcd808e972e29e64d7ce9b1b3924  Conjugacy/CountDefs.lean
+3ba3c97342218408a757d160633c78a746cab0588abfa06ea923b3acc431e3af  Conjugacy/Factor.lean
+8ab3b2840816616ef8580812116e7157a2175b1cd5648ef92d4bed4ffa4acf02  Conjugacy/Five.lean
+c17384e87262cb5d52d9231ccce384265abe41038c8a656d7548c6f36f112cad  Conjugacy/Layers.lean
+b5fcdc287e474c89886e8db3d4114466f055864eeab3f1734b312bc32ae1ffa3  Conjugacy/Otto.lean
+af8ef4ac572d5adc95da8e79787037bd08e051dfec1253a3d4701c5bbc737f07  Conjugacy/Refinement.lean
+9aa9271431c7f680f9ad1ec8dec8063cb37ae3cbdaa949ca78703267cb17e479  Conjugacy/Relations.lean
+6e351985778702a853213f362b27deeba31fc07b82ff27394c500ff808d3f44e  Conjugacy/Results.lean
+d867fbd0766f2bf91f1988170fe6c88b8220415e369997b5580b4f757c5e5f2d  Conjugacy/Return.lean
+844095af91ced07c507fb55a4e20e2e2d43b2f5cdd353c947da5a8e47f6a6230  Conjugacy/Reverse.lean
+bdcc7bd3c8b54b30b02657296c540ba37d5fe5f6992f832f22f36d8b042cc268  Conjugacy/Small.lean
+8665011cf7ba27bde388a6c3e7cbe18c30263e76fc62a920a2d6a759a51eb2c0  Conjugacy/Sync.lean
+88a82f0ecc3688c5f3ef81116ebc89bfa27cb97d5d3afce8a49646d55976ac4b  Conjugacy/Trace.lean
+2533370ca3fedb4ef85cb0e5470363dd06a69291f76668e05729570156273c01  Conjugacy/TraceDefs.lean
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+9b70b7ad02fb2bd45403dfa1d621d865bb513349140d24a261171df03d6ba5c8  lakefile.toml
+8e904cacf07b88c3c78152e46e3083220e9a9c2b7924841dc3873514c71ed361  lake-manifest.json
+858898c4c32a259f1c5b915e7ce2f76b42c04e37dc6e638f4b688db0c4b3251e  Audit.lean
+c96c271bdb37af19bfed4bdf4c58dd2e03253461964dd53bf66ebea11c867e1e  Replay.lean
+fa7e3e73955cf77dcb61a883a5d120b5a436bc354b4ba2805bac4cdab5120b47  verify.py
+PASS fresh build, statement inventory, axiom audit and kernel replay

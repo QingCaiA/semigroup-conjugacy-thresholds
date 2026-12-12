@@ -1,0 +1,7 @@
+name = "conjugacy"
+version = "1.0.0"
+defaultTargets = ["Conjugacy"]
+
+[[lean_lib]]
+name = "Conjugacy"
+leanOptions = {warningAsError = true}
